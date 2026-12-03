@@ -603,12 +603,31 @@ PyObject *get_exact_sizing(PyObject *, PyObject *) {
 
 #define FASTCALL_KW(f) reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)(void)>(f))
 
+// Signatures shown by help() and inspect.signature(). Python 3.15 added
+// keyword arguments to the standard library's functions; the functions here
+// pass them on to the standard library, so they accept them too. The 3.15
+// b64decode() defaults validate and ignorechars to sentinels that a text
+// signature cannot express: its signature is left as plain text.
+#if PY_VERSION_HEX >= 0x030F0000
+#define B64ENCODE_SIGNATURE "b64encode(s, altchars=None, *, padded=True, wrapcol=0)\n--\n\n"
+#define B64DECODE_SIGNATURE                                                    \
+  "b64decode(s, altchars=None, validate=<unspecified>, *, padded=True,\n"      \
+  "          ignorechars=<unspecified>, canonical=False)\n\n"
+#define URLSAFE_B64ENCODE_SIGNATURE "urlsafe_b64encode(s, *, padded=True)\n--\n\n"
+#define URLSAFE_B64DECODE_SIGNATURE "urlsafe_b64decode(s, *, padded=False)\n--\n\n"
+#else
+#define B64ENCODE_SIGNATURE "b64encode(s, altchars=None)\n--\n\n"
+#define B64DECODE_SIGNATURE "b64decode(s, altchars=None, validate=False)\n--\n\n"
+#define URLSAFE_B64ENCODE_SIGNATURE "urlsafe_b64encode(s)\n--\n\n"
+#define URLSAFE_B64DECODE_SIGNATURE "urlsafe_b64decode(s)\n--\n\n"
+#endif
+
 PyMethodDef methods[] = {
     {"b64encode", FASTCALL_KW(b64encode), METH_FASTCALL | METH_KEYWORDS,
-     "b64encode(s, altchars=None)\n--\n\n"
+     B64ENCODE_SIGNATURE
      "Encode the bytes-like object s using Base64 and return a bytes object."},
     {"b64decode", FASTCALL_KW(b64decode), METH_FASTCALL | METH_KEYWORDS,
-     "b64decode(s, altchars=None, validate=False)\n--\n\n"
+     B64DECODE_SIGNATURE
      "Decode the Base64 encoded bytes-like object or ASCII string s."},
     {"standard_b64encode", FASTCALL_KW(standard_b64encode),
      METH_FASTCALL | METH_KEYWORDS,
@@ -620,11 +639,11 @@ PyMethodDef methods[] = {
      "Decode bytes encoded with the standard Base64 alphabet."},
     {"urlsafe_b64encode", FASTCALL_KW(urlsafe_b64encode),
      METH_FASTCALL | METH_KEYWORDS,
-     "urlsafe_b64encode(s)\n--\n\n"
+     URLSAFE_B64ENCODE_SIGNATURE
      "Encode bytes using the URL- and filesystem-safe Base64 alphabet."},
     {"urlsafe_b64decode", FASTCALL_KW(urlsafe_b64decode),
      METH_FASTCALL | METH_KEYWORDS,
-     "urlsafe_b64decode(s)\n--\n\n"
+     URLSAFE_B64DECODE_SIGNATURE
      "Decode bytes using the URL- and filesystem-safe Base64 alphabet."},
     {"encodebytes", FASTCALL_KW(encodebytes), METH_FASTCALL | METH_KEYWORDS,
      "encodebytes(s)\n--\n\n"
@@ -673,7 +692,7 @@ PyModuleDef_Slot slots[] = {
 
 PyModuleDef module_def = {
     PyModuleDef_HEAD_INIT,
-    "fastpybase64",
+    "fastpybase64._fastpybase64",
     "Fast Base64 encoding and decoding backed by simdutf.\n\n"
     "The functions mirror the standard library's base64 module and return\n"
     "identical results (and raise identical exceptions) for every input.",
@@ -687,4 +706,4 @@ PyModuleDef module_def = {
 
 } // namespace
 
-PyMODINIT_FUNC PyInit_fastpybase64(void) { return PyModuleDef_Init(&module_def); }
+PyMODINIT_FUNC PyInit__fastpybase64(void) { return PyModuleDef_Init(&module_def); }

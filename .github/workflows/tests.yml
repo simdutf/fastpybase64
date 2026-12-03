@@ -29,6 +29,28 @@ jobs:
       - name: Test
         run: python -m pytest tests -v
 
+  stubs:
+    # Check src/fastpybase64/_fastpybase64.pyi against the compiled module.
+    name: Stubs / Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14", "3.15"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install
+        run: python -m pip install . mypy
+
+      - name: Stubtest
+        run: python -m mypy.stubtest fastpybase64
+
   pyodide:
     # WebAssembly: 32-bit, no SIMD, no threads. cibuildwheel builds the
     # wheels and runs the tests in Node.

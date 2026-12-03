@@ -28,6 +28,7 @@ classifiers = [
     "Programming Language :: Python :: Free Threading :: 2 - Beta",
     "Programming Language :: Python :: Implementation :: CPython",
     "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
 ]
 
 [project.urls]
@@ -40,7 +41,11 @@ test = ["pytest"]
 bench = ["pybase64"]
 
 [tool.setuptools]
-py-modules = []
+packages = ["fastpybase64"]
+package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+fastpybase64 = ["py.typed", "*.pyi"]
 
 [tool.cibuildwheel]
 test-requires = ["pytest"]

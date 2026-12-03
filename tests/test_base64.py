@@ -60,6 +60,14 @@ def test_exported(name):
     assert callable(getattr(fastpybase64, name))
 
 
+def test_all_matches_extension():
+    # __init__.py lists the extension's names by hand: catch a missing one.
+    from fastpybase64 import _fastpybase64
+
+    public = {name for name in dir(_fastpybase64) if not name.startswith("_")}
+    assert set(fastpybase64.__all__) == public | {"__version__"}
+
+
 def test_metadata():
     assert fastpybase64.simdutf_version
     assert fastpybase64.get_implementation()

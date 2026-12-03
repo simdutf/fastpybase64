@@ -7,7 +7,7 @@ DISABLED_SIMDUTF_FEATURES = ["DETECT_ENCODING", "ASCII", "LATIN1", "UTF8", "UTF1
 DEFINES = [("NDEBUG", None)] + [(f"SIMDUTF_FEATURE_{name}", "0") for name in DISABLED_SIMDUTF_FEATURES]
 
 ext = Extension(
-    "fastpybase64",
+    "fastpybase64._fastpybase64",
     # src/fastpybase64.cpp includes vendor/simdutf.cpp (a unity build).
     sources=["src/fastpybase64.cpp"],
     depends=["vendor/simdutf.cpp", "vendor/simdutf.h"],

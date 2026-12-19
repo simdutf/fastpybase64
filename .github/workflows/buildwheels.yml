@@ -76,3 +76,61 @@ jobs:
         with:
           user: __token__
           password: ${{ secrets.PYPI_API_TOKEN }}
+
+  # After the PyPI upload. Notes are the commits since the previous tag;
+  # GitHub's generated notes only list pull requests, and most changes here
+  # are pushed straight to main.
+  github_release:
+    name: GitHub release
+    needs: upload_pypi
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Publish the release page
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists."
+            exit 0
+          fi
+          version="${tag#v}"
+          # The tag before this one, in version order. Empty on the first release.
+          previous=$(git tag -l 'v*' --sort=v:refname | awk -v tag="$tag" '
+            /^v[0-9]+\.[0-9]+\.[0-9]+$/ {
+              if ($0 == tag) { print prev; exit }
+              prev = $0
+            }
+          ')
+          if [ -z "$previous" ]; then
+            range="$tag"
+            compare=""
+          else
+            range="${previous}..${tag}"
+            compare="**Full changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${previous}...${tag}"
+          fi
+          notes=$(git log --reverse --no-merges --format='%s' "$range" | grep -v -x -F "Release ${version}." || true)
+          body=""
+          if [ -n "$notes" ]; then
+            body=$(printf '%s\n' "$notes" | sed 's/^/* /')
+          fi
+          if [ -n "$compare" ]; then
+            if [ -n "$body" ]; then
+              body=$(printf '%s\n\n%s\n' "$body" "$compare")
+            else
+              body="$compare"
+            fi
+          fi
+          if [ -z "$body" ]; then
+            body="Release ${version}."
+          fi
+          printf '%s\n' "$body" > release-notes.md
+          gh release create "$tag" --title "$version" --notes-file release-notes.md

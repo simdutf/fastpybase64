@@ -261,7 +261,8 @@ NEON kernel. GB/s:
 `./release.sh X.Y.Z` sets the version in `pyproject.toml` and
 `src/fastpybase64.cpp`, runs the tests in a fresh virtual environment,
 commits, tags `vX.Y.Z` and pushes. The tag starts the `buildwheels` workflow,
-which builds the wheels and the source distribution and uploads them to PyPI.
+which builds the wheels and the source distribution, uploads them to PyPI,
+and publishes a GitHub release. The notes are the commits since the previous tag.
 
 ## References
 

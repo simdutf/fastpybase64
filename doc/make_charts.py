@@ -15,7 +15,7 @@ from matplotlib import font_manager
 HERE = os.path.dirname(os.path.abspath(__file__))
 MACHINE = "Intel Xeon Gold 6548N (Emerald Rapids)"
 PYTHON = "Python 3.14.10"
-SOFTWARE = "fastpybase64 0.2.4 (simdutf 9.5.1)  ·  pybase64 1.5.1"
+SOFTWARE = "fastpybase64 0.3.0 (simdutf 9.6.0)  ·  pybase64 1.5.1"
 
 THEMES = {
     "light": dict(bg="#ffffff", text="#111111", sub="#555555", meta="#8a8a8a", grid="#e2e2e2",
@@ -87,9 +87,9 @@ chart("perf_decode",
       "Decoding base64 in Python",
       "b64decode of 64 KiB of random bytes, base64 encoded",
       META,
-      [("fastpybase64", "b64decode", 31.92, True),
-       ("fastpybase64", "validate=True", 29.66, True),
-       ("pybase64", "validate=True", 14.70, False),
+      [("fastpybase64", "b64decode", 33.37, True),
+       ("fastpybase64", "validate=True", 31.35, True),
+       ("pybase64", "validate=True", 14.76, False),
        ("pybase64", "b64decode", 3.44, False),
        ("base64 (stdlib)", "b64decode", 1.05, False),
        ("base64 (stdlib)", "validate=True", 0.52, False)],
@@ -99,10 +99,10 @@ chart("perf_encode",
       "Encoding base64 in Python",
       "64 KiB of random bytes",
       META,
-      [("fastpybase64", "b64encode", 30.94, True),
-       ("fastpybase64", "urlsafe_b64encode", 30.52, True),
-       ("pybase64", "b64encode", 30.34, False),
-       ("pybase64", "urlsafe_b64encode", 9.47, False),
+      [("fastpybase64", "b64encode", 32.08, True),
+       ("fastpybase64", "urlsafe_b64encode", 31.97, True),
+       ("pybase64", "b64encode", 29.90, False),
+       ("pybase64", "urlsafe_b64encode", 9.51, False),
        ("base64 (stdlib)", "b64encode", 0.97, False),
        ("base64 (stdlib)", "urlsafe_b64encode", 0.71, False)],
       "Encoding speed", "GB/s of binary data", " GB/s")
@@ -111,8 +111,8 @@ chart("perf_mime",
       "Decoding MIME base64 in Python",
       "b64decode of 64 KiB, lines of 76 characters ending with CRLF",
       META,
-      [("fastpybase64", "b64decode", 21.18, True),
-       ("pybase64", "b64decode", 2.92, False),
+      [("fastpybase64", "b64decode", 21.35, True),
+       ("pybase64", "b64decode", 2.91, False),
        ("base64 (stdlib)", "b64decode", 1.04, False)],
       "Decoding speed", "GB/s of binary data", " GB/s")
 
@@ -120,10 +120,10 @@ chart("perf_small",
       "Small inputs",
       "time per call for 64 bytes of binary data (88 base64 characters)",
       META,
-      [("fastpybase64", "b64encode", ns_per_call(64, 1.33), True),
+      [("fastpybase64", "b64encode", ns_per_call(64, 1.24), True),
        ("pybase64", "b64encode", ns_per_call(64, 0.40), False),
-       ("base64 (stdlib)", "b64encode", ns_per_call(64, 0.43), False),
+       ("base64 (stdlib)", "b64encode", ns_per_call(64, 0.44), False),
        ("fastpybase64", "b64decode", ns_per_call(64, 0.91), True),
-       ("pybase64", "b64decode", ns_per_call(64, 0.45), False),
+       ("pybase64", "b64decode", ns_per_call(64, 0.44), False),
        ("base64 (stdlib)", "b64decode", ns_per_call(64, 0.31), False)],
       "Time per call", "ns", " ns", fmt="{:.0f}", lower_is_better=True)

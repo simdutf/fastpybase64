@@ -7,7 +7,7 @@ A Python binding for the base64 functions of
 for base64. It is a drop-in replacement for the standard
 library's `base64` module: every function returns the same bytes and raises
 the same exceptions as its counterpart in `base64`, for every input. It
-decodes up to 80 times faster than the standard library and up to 13 times
+decodes up to 60 times faster than the standard library and up to 13 times
 faster than [pybase64](https://github.com/mayeut/pybase64), and it is
 several times faster than both on small inputs.
 
@@ -23,8 +23,8 @@ With uv:
 uv pip install fastpybase64      # in a uv project: uv add fastpybase64
 ```
 
-Wheels are built for Linux, macOS and Windows, for Python 3.10 to 3.14,
-including free-threaded Python 3.14.
+Wheels are built for Linux, macOS and Windows, for Python 3.10 to 3.15,
+including free-threaded Python 3.14 and 3.15.
 
 ## Usage
 
@@ -69,8 +69,8 @@ the same message, and the rare inputs where `base64` is lenient in odd ways
 * With `validate=False` (the default), spaces, newlines and other characters
   outside the alphabet are ignored, as in `base64`. simdutf skips spaces and
   line breaks while it decodes: 1 MiB of MIME data (a newline every 76
-  characters) decodes at 12.0 GB/s on an Apple M4 Max, against 14.3 GB/s
-  without newlines (pybase64: 4.1 GB/s, `base64`: 1.3 GB/s).
+  characters) decodes at 13.0 GB/s on an Apple M4 Max, against 14.6 GB/s
+  without newlines (pybase64: 4.0 GB/s, `base64`: 2.0 GB/s).
 * With `validate=True`, any character outside the alphabet, including a
   space or a newline, raises `binascii.Error`.
 * Characters after the padding are handled as in the version of Python you
@@ -100,8 +100,8 @@ and ASCII whitespace: any byte at or below 0x20, which covers a CRLF every
 76 characters. A byte above 0x20 and outside the alphabet is counted in
 that length and then ignored, so the allocation can be larger than the
 output. Decoding is then slower: on an Intel Xeon Gold 6548N, 1 MiB decodes
-at 14.0 GB/s instead of 19.1 GB/s, and 1 MiB of MIME data at 8.5 GB/s
-instead of 12.0 GB/s. The setting applies to the whole process.
+at 14.2 GB/s instead of 19.5 GB/s, and 1 MiB of MIME data at 12.8 GB/s
+instead of 16.6 GB/s. The setting applies to the whole process.
 
 ### Threads
 
@@ -154,7 +154,7 @@ python bench.py --sizes 64,4096,65536 --ops b64encode,b64decode --processes 3
 ## Benchmarks
 
 Intel Xeon Gold 6548N (Emerald Rapids), one core, Python 3.14.10,
-fastpybase64 0.2.4 (simdutf 9.5.1, `icelake` kernel), pybase64 1.5.1 (its
+fastpybase64 0.3.0 (simdutf 9.6.0, `icelake` kernel), pybase64 1.5.1 (its
 AVX512VBMI kernel), random bytes. Speeds are in GB/s of binary data, for
 encoding and decoding alike (higher is better). Each number is the median of
 eight fresh processes, each with the buffers at different addresses: the
@@ -165,22 +165,22 @@ input and output land in memory.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_decode_dark.png">
-  <img src="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_decode.png" width="80%" alt="Decoding 64 KiB: fastpybase64 b64decode 31.92 GB/s, fastpybase64 validate=True 29.66, pybase64 validate=True 14.70, pybase64 b64decode 3.44, base64 b64decode 1.05, base64 validate=True 0.52">
+  <img src="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_decode.png" width="80%" alt="Decoding 64 KiB: fastpybase64 b64decode 33.37 GB/s, fastpybase64 validate=True 31.35, pybase64 validate=True 14.76, pybase64 b64decode 3.44, base64 b64decode 1.05, base64 validate=True 0.52">
 </picture>
 
 | function | size | `base64` | pybase64 | fastpybase64 |
 |---|---:|---:|---:|---:|
-| `b64decode` | 64 B | 0.31 | 0.45 | **0.90** |
-| | 4 KiB | 1.00 | 3.01 | **20.63** |
-| | 64 KiB | 1.05 | 3.44 | **31.92** |
-| | 1 MiB | 1.06 | 3.47 | **19.39** |
-| `b64decode(validate=True)` | 64 B | 0.18 | 0.23 | **0.39** |
-| | 4 KiB | 0.50 | 7.14 | **13.69** |
-| | 64 KiB | 0.52 | 14.70 | **29.66** |
-| | 1 MiB | 0.52 | 14.95 | **19.50** |
-| `urlsafe_b64decode` | 64 B | 0.19 | 0.16 | **0.96** |
-| | 64 KiB | 0.75 | 2.52 | **32.40** |
-| `decodebytes` | 64 KiB | 1.05 | | **21.27** |
+| `b64decode` | 64 B | 0.31 | 0.44 | **0.91** |
+| | 4 KiB | 1.00 | 3.01 | **20.31** |
+| | 64 KiB | 1.05 | 3.44 | **33.37** |
+| | 1 MiB | 1.06 | 3.46 | **19.52** |
+| `b64decode(validate=True)` | 64 B | 0.18 | 0.23 | **0.41** |
+| | 4 KiB | 0.50 | 7.14 | **13.62** |
+| | 64 KiB | 0.52 | 14.76 | **31.35** |
+| | 1 MiB | 0.52 | 14.90 | **19.34** |
+| `urlsafe_b64decode` | 64 B | 0.19 | 0.16 | **0.95** |
+| | 64 KiB | 0.75 | 2.53 | **32.99** |
+| `decodebytes` | 64 KiB | 1.05 | | **21.44** |
 
 pybase64 is fast only with `validate=True`; by default (`validate=False`, as
 in `base64`) and in `urlsafe_b64decode`, it is 5 to 13 times slower than
@@ -194,40 +194,43 @@ binary data.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_mime_dark.png">
-  <img src="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_mime.png" width="80%" alt="Decoding 64 KiB of MIME base64 (CRLF): fastpybase64 21.18 GB/s, pybase64 2.92, base64 1.04">
+  <img src="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_mime.png" width="80%" alt="Decoding 64 KiB of MIME base64 (CRLF): fastpybase64 21.35 GB/s, pybase64 2.91, base64 1.04">
 </picture>
 
 | function | size | `base64` | pybase64 | fastpybase64 |
 |---|---:|---:|---:|---:|
-| `b64decode`, MIME | 64 B | 0.31 | 0.41 | **0.86** |
-| | 4 KiB | 0.97 | 2.50 | **13.51** |
-| | 64 KiB | 1.04 | 2.92 | **21.18** |
-| | 1 MiB | 1.04 | 2.95 | **16.75** |
+| `b64decode`, MIME | 64 B | 0.31 | 0.41 | **0.88** |
+| | 4 KiB | 0.97 | 2.48 | **13.56** |
+| | 64 KiB | 1.04 | 2.91 | **21.35** |
+| | 1 MiB | 1.04 | 2.93 | **16.57** |
 
 fastpybase64 skips the line breaks while decoding. At 64 KiB it reaches
-21.18 GB/s, seven times pybase64 (2.92 GB/s) and twenty times `base64`
-(1.04 GB/s). At 1 MiB it still runs at 16.75 GB/s.
+21.35 GB/s, seven times pybase64 (2.91 GB/s) and twenty times `base64`
+(1.04 GB/s). At 1 MiB it still runs at 16.57 GB/s.
 
 ### Encoding
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_encode_dark.png">
-  <img src="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_encode.png" width="80%" alt="Encoding 64 KiB: fastpybase64 b64encode 30.94 GB/s, fastpybase64 urlsafe_b64encode 30.52, pybase64 b64encode 30.34, pybase64 urlsafe_b64encode 9.47, base64 b64encode 0.97, base64 urlsafe_b64encode 0.71">
+  <img src="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_encode.png" width="80%" alt="Encoding 64 KiB: fastpybase64 b64encode 32.08 GB/s, fastpybase64 urlsafe_b64encode 31.97, pybase64 b64encode 29.90, pybase64 urlsafe_b64encode 9.51, base64 b64encode 0.97, base64 urlsafe_b64encode 0.71">
 </picture>
 
 | function | size | `base64` | pybase64 | fastpybase64 |
 |---|---:|---:|---:|---:|
-| `b64encode` | 64 B | 0.43 | 0.40 | **1.33** |
-| | 4 KiB | 0.93 | 15.58 | **29.00** |
-| | 64 KiB | 0.97 | 30.34 | 30.94 |
-| | 1 MiB | 0.74 | 18.66 | 18.60 |
-| `urlsafe_b64encode` | 64 B | 0.31 | 0.21 | **1.29** |
-| | 64 KiB | 0.71 | 9.47 | **30.52** |
-| `encodebytes` | 64 B | 0.11 | 0.51 | **1.21** |
+| `b64encode` | 64 B | 0.44 | 0.40 | **1.24** |
+| | 4 KiB | 0.94 | 15.63 | **28.79** |
+| | 64 KiB | 0.97 | 29.90 | **32.08** |
+| | 1 MiB | 0.73 | 18.56 | 18.60 |
+| `b64encode(altchars=b"*!")` | 64 B | 0.17 | 0.23 | **0.48** |
+| | 64 KiB | 0.70 | 9.65 | 9.15 |
+| `urlsafe_b64encode` | 64 B | 0.31 | 0.21 | **1.21** |
+| | 64 KiB | 0.71 | 9.51 | **31.97** |
+| `encodebytes` | 64 B | 0.11 | 0.51 | **1.15** |
 | | 64 KiB | 0.36 | 1.19 | **22.23** |
 
 From 64 KiB on, `b64encode` runs at about the same speed in pybase64 and
-fastpybase64 (within 2%): both use the same AVX-512 algorithm. On smaller inputs, and for the URL-safe
+fastpybase64 (within 8%): both use the same AVX-512 algorithm. The same goes
+for other alphabets (`altchars`). On smaller inputs, and for the URL-safe
 alphabet and MIME line breaks, fastpybase64 is faster.
 
 ### Small inputs
@@ -238,23 +241,23 @@ arguments without creating objects and writes the result directly into the
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_small_dark.png">
-  <img src="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_small.png" width="80%" alt="Time per call for 64 bytes: fastpybase64 b64encode 48 ns, pybase64 160 ns, base64 149 ns; fastpybase64 b64decode 70 ns, pybase64 142 ns, base64 206 ns">
+  <img src="https://raw.githubusercontent.com/simdutf/fastpybase64/main/doc/perf_small.png" width="80%" alt="Time per call for 64 bytes: fastpybase64 b64encode 52 ns, pybase64 160 ns, base64 145 ns; fastpybase64 b64decode 70 ns, pybase64 145 ns, base64 206 ns">
 </picture>
 
 ### Apple M4 Max
 
-macOS, Python 3.14.5, simdutf's `arm64` (NEON) kernel, pybase64 with its
+macOS, Python 3.14.10, simdutf's `arm64` (NEON) kernel, pybase64 with its
 NEON kernel. GB/s:
 
 | function | size | `base64` | pybase64 | fastpybase64 |
 |---|---:|---:|---:|---:|
-| `b64encode` | 64 B | 0.57 | 0.77 | **1.65** |
-| | 64 KiB | 1.16 | 24.44 | 24.73 |
-| `b64decode` | 64 B | 0.34 | 0.62 | **1.14** |
-| | 64 KiB | 0.97 | 4.26 | **14.21** |
-| `b64decode(validate=True)` | 64 KiB | 0.95 | 12.21 | **13.80** |
-| `urlsafe_b64decode` | 64 KiB | 0.73 | 3.57 | **13.00** |
-| `encodebytes` | 64 KiB | 0.48 | 8.66 | **13.17** |
+| `b64encode` | 64 B | 0.71 | 0.87 | **1.97** |
+| | 64 KiB | 1.81 | 23.21 | 23.40 |
+| `b64decode` | 64 B | 0.51 | 0.70 | **1.39** |
+| | 64 KiB | 2.01 | 4.24 | **14.09** |
+| `b64decode(validate=True)` | 64 KiB | 1.14 | 12.30 | **14.00** |
+| `urlsafe_b64decode` | 64 KiB | 1.32 | 3.63 | **13.21** |
+| `encodebytes` | 64 KiB | 0.60 | 8.75 | **21.43** |
 
 ## Releases
 
